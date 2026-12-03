@@ -15,6 +15,8 @@ const runBar = document.getElementById('run-bar');
 const runBarUrl = document.getElementById('run-bar-url');
 const runBarStatus = document.getElementById('run-bar-status');
 const retryBtn = document.getElementById('retry-btn');
+const optOverwrite = document.getElementById('opt-overwrite');
+const optDuplicates = document.getElementById('opt-duplicates');
 const retryIcon = document.getElementById('retry-icon');
 
 let currentId = null;
@@ -181,7 +183,11 @@ async function startSubmission(url) {
   const res = await fetch('/api/submit', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ url }),
+    body: JSON.stringify({
+      url,
+      do_overwrite: optOverwrite.checked,
+      avoid_duplicates: optDuplicates.checked,
+    }),
   });
   if (!res.ok) {
     alert('Failed to submit');
@@ -273,6 +279,12 @@ cookiesForm.addEventListener('submit', async (event) => {
   cookiesDialog.close();
   setCookiesState(true);
 });
+
+// Toggles are off by default; remember the user's choice across reloads.
+for (const [el, key] of [[optOverwrite, 'opt_do_overwrite'], [optDuplicates, 'opt_avoid_duplicates']]) {
+  el.checked = localStorage.getItem(key) === '1';
+  el.addEventListener('change', () => localStorage.setItem(key, el.checked ? '1' : '0'));
+}
 
 refreshHistory();
 refreshCookies();

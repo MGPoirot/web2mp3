@@ -81,6 +81,8 @@ def static_style_css() -> PlainTextResponse:
 
 class SubmitRequest(BaseModel):
     url: str
+    do_overwrite: bool = False
+    avoid_duplicates: bool = False
 
 
 @app.post("/api/submit", dependencies=[Depends(require_auth)])
@@ -88,7 +90,7 @@ def submit(req: SubmitRequest) -> dict:
     url = req.url.strip()
     if not url:
         raise HTTPException(status_code=400, detail="url is required")
-    sid = runner.start(url)
+    sid = runner.start(url, req.do_overwrite, req.avoid_duplicates)
     return {"id": sid}
 
 

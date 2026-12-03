@@ -23,6 +23,19 @@
       <button type="submit">Go</button>
     </form>
 
+    <div class="options">
+      <label class="toggle" title="Proceed even if the URL is already in the download history (--do_overwrite)">
+        <input type="checkbox" id="opt-overwrite">
+        <span class="slider" aria-hidden="true"></span>
+        <span class="toggle-label">Overwrite</span>
+      </label>
+      <label class="toggle" title="Skip a track if the artist already has a file with that song name (--avoid_duplicates)">
+        <input type="checkbox" id="opt-duplicates">
+        <span class="slider" aria-hidden="true"></span>
+        <span class="toggle-label">Avoid duplicates</span>
+      </label>
+    </div>
+
     <div id="run-bar" class="run-bar hidden">
       <span id="run-bar-url" class="run-bar-url"></span>
       <span id="run-bar-status" class="status"></span>

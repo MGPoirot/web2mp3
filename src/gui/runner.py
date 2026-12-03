@@ -155,7 +155,7 @@ def _reader_thread(sub: _Submission) -> None:
         _active.pop(sub.sid, None)
 
 
-def start(url: str) -> str:
+def start(url: str, do_overwrite: bool = False, avoid_duplicates: bool = False) -> str:
     sid = sessions.create(url)
     sub = _Submission(sid, url)
 
@@ -165,8 +165,14 @@ def start(url: str) -> str:
     except OSError:
         pass
 
+    cmd = [sys.executable, str(home_dir / 'src' / 'main.py'), '--sync']
+    if do_overwrite:
+        cmd.append('--do_overwrite')
+    cmd.append('--avoid_duplicates' if avoid_duplicates else '--no_avoid_duplicates')
+    cmd.append(url)
+
     proc = subprocess.Popen(
-        [sys.executable, str(home_dir / 'src' / 'main.py'), '--sync', url],
+        cmd,
         stdin=slave_fd,
         stdout=slave_fd,
         stderr=slave_fd,

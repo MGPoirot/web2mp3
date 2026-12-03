@@ -1,6 +1,7 @@
 from initialize import log_dir, default_location
 import logging
 from logging_setup import configure_logger, close_logger_handlers
+from download_errors import is_throttle_error
 from utils import input_is, get_url_platform, shorten_url, \
     get_path_components, track_exists, sanitize_track_name, strip_url, flatten
 from tag_manager import get_track_tags, manual_track_tags, get_tags_uri
@@ -515,7 +516,16 @@ def main(**kwargs):
         # Do not pass the content of an entire playlist but just the specific track
         kwargs['urls'] = url
         # Match audio and tags and write it to a file in the index
-        track_uri = match_audio_with_tags(url, **kwargs)
+        try:
+            track_uri = match_audio_with_tags(url, **kwargs)
+        except Exception as e:
+            # Spotify throttling must still surface (callers such as the feed
+            # job stop on it); anything else only costs this one item instead
+            # of aborting the rest of the album/playlist.
+            if is_throttle_error(e):
+                raise
+            print(f'Failed: {url}: {type(e).__name__}: {e}')
+            track_uri = None
         if sync:
             # Download synchronously, in-process, right here, instead of
             # handing off to a detached background daemon -- used by the GUI
@@ -589,8 +599,9 @@ def main(**kwargs):
               help="Spotify API market.")
 @click.option("-l", "--search_limit", default=5,
               help="Tracks to check for match.")
-@click.option("-d", "--avoid_duplicates", is_flag=True, default=True,
-              help="To skip if file exists.")
+@click.option("-d/--no_avoid_duplicates", "--avoid_duplicates", "avoid_duplicates",
+              default=True,
+              help="To skip if file exists (use --no_avoid_duplicates to disable).")
 @click.option("-o", "--do_overwrite", is_flag=True, default=False,
               help="To proceed if URL in DB.")
 @click.option("-p", "--print_space", default=24,
