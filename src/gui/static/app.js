@@ -186,7 +186,7 @@ async function startSubmission(url) {
     body: JSON.stringify({
       url,
       do_overwrite: optOverwrite.checked,
-      avoid_duplicates: optDuplicates.checked,
+      allow_duplicates: optDuplicates.checked,
     }),
   });
   if (!res.ok) {
@@ -281,7 +281,7 @@ cookiesForm.addEventListener('submit', async (event) => {
 });
 
 // Toggles are off by default; remember the user's choice across reloads.
-for (const [el, key] of [[optOverwrite, 'opt_do_overwrite'], [optDuplicates, 'opt_avoid_duplicates']]) {
+for (const [el, key] of [[optOverwrite, 'opt_do_overwrite'], [optDuplicates, 'opt_allow_duplicates']]) {
   el.checked = localStorage.getItem(key) === '1';
   el.addEventListener('change', () => localStorage.setItem(key, el.checked ? '1' : '0'));
 }

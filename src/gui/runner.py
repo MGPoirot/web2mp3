@@ -155,7 +155,7 @@ def _reader_thread(sub: _Submission) -> None:
         _active.pop(sub.sid, None)
 
 
-def start(url: str, do_overwrite: bool = False, avoid_duplicates: bool = False) -> str:
+def start(url: str, do_overwrite: bool = False, allow_duplicates: bool = False) -> str:
     sid = sessions.create(url)
     sub = _Submission(sid, url)
 
@@ -168,7 +168,8 @@ def start(url: str, do_overwrite: bool = False, avoid_duplicates: bool = False) 
     cmd = [sys.executable, str(home_dir / 'src' / 'main.py'), '--sync']
     if do_overwrite:
         cmd.append('--do_overwrite')
-    cmd.append('--avoid_duplicates' if avoid_duplicates else '--no_avoid_duplicates')
+    # The CLI avoids duplicates by default; the GUI toggle is off by default too.
+    cmd.append('--no_avoid_duplicates' if allow_duplicates else '--avoid_duplicates')
     cmd.append(url)
 
     proc = subprocess.Popen(

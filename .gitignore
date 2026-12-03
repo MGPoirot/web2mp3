@@ -7,6 +7,9 @@ __pycache__/
 
 # Local scripts
 local/
+.local/.venv/
+.local/__pycache__/
+docker-compose.discovery.yml
 
 # Default music storage location
 Music/

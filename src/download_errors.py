@@ -67,3 +67,15 @@ def _short_reason(pat: re.Pattern, text: str) -> str:
     if m:
         return m.group(0).lower()
     return text[:80]
+
+
+def is_throttle_error(exc: BaseException) -> bool:
+    """True for Spotify rate-limit / quota errors (as raised by modules.spotify).
+
+    Batch callers (main loop) swallow per-item failures so one bad track cannot
+    abort a whole album/playlist, but must let these through: the feed job
+    detects them in the output and stops, instead of hammering a 429-ing API.
+    """
+    text = str(exc).lower()
+    return ('quota exhausted' in text or 'http 429' in text
+            or 'http status: 429' in text or 'too many 429' in text)

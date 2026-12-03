@@ -174,6 +174,21 @@ def search_yt(query: str, market, limit=1, logger: logging.Logger | None = None)
     return yt_search_results[:limit]
 
 
+def _video_details(video_id: str, logger: logging.Logger | None = None) -> dict | None:
+    """The `videoDetails` block of a video, or None when YouTube does not
+    provide one (unavailable video) or the lookup itself fails."""
+    logger = logger or logging.getLogger(__name__)
+    try:
+        song = YTMusic().get_song(video_id)
+    except Exception as e:  # network hiccup, parsing change, ...
+        logger.warning('YTMusic get_song failed for %s: %s', video_id, e)
+        return None
+    details = song.get('videoDetails') if isinstance(song, dict) else None
+    if not details or not details.get('title'):
+        return None
+    return details
+
+
 def get_description(track_url: str, query: str | None = None, **kwargs) -> dict | None:
     """
     Receives the link to a YouTube or YouTube Music video and returns the title
@@ -192,7 +207,14 @@ def get_description(track_url: str, query: str | None = None, **kwargs) -> dict 
     if query is None:
         track_url = track_url.split('&')[0]
         track_uri = url2uri(track_url).split('.')[-1] if query is None else query
-        meta = YTMusic().get_song(track_uri)['videoDetails']
+        meta = _video_details(track_uri, logger)
+        if meta is None:
+            # Private / removed / region-blocked entry (common in editorial playlists).
+            # Skip just this item: raising here used to abort the whole playlist
+            # (KeyError: 'videoDetails'), and every retry crashed on the same video.
+            logger.warning('%s Video "%s" is unavailable (private, removed or blocked); skipping.',
+                           'ValueError:'.ljust(ps), track_url)
+            return None
         raw_title, raw_author = meta['title'], meta['author']
         raw_duration = int(meta['lengthSeconds'])
         query = f'{raw_title} {raw_author}'
