@@ -514,7 +514,12 @@ Spotify rate limiting is calculated over a rolling 30-second window. If the app 
 
 2) Wait for `Retry-After` seconds (or fall back to a capped exponential backoff if the header is missing), retrying up to `--max-time-outs`.
 
-3) After the first 429 is observed, enable pacing for subsequent Spotify Web API calls: enforce a minimum of 0.4 seconds between Spotify API calls (≈150 calls/minute) to stay under the commonly observed ~180 calls/minute ceiling.
+3) If the quota is exhausted, the run prints `Spotify daily quota exhausted (HTTP 429)`
+   (prefixed with `Spotify search skipped (rate limited, NOT "no results")` when a
+   track search was affected) and the GUI marks the submission THROTTLED. The
+   track was not checked; retry once the limit has lifted.
+
+4) After the first 429 is observed, enable pacing for subsequent Spotify Web API calls: enforce a minimum of 0.4 seconds between Spotify API calls (≈150 calls/minute) to stay under the commonly observed ~180 calls/minute ceiling.
 
 References:
 - Repeated HTTP 429 discussion (Spotipy): https://stackoverflow.com/questions/78411698/spotify-api-repeated-http-429-error-using-spotipy

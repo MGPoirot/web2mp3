@@ -145,8 +145,10 @@ def get_description(track_url: str, **kwargs) -> dict | None:
             max_time_outs=kwargs.get("max_time_outs", 10),
             _logger=kwargs.get("logger"),
         )
-    except RuntimeError:
-        # Retries exhausted (most commonly due to heavy throttling)
+    except RuntimeError as e:
+        # Retries exhausted (most commonly due to heavy throttling). Say so:
+        # callers only see None and would otherwise report a vague failure.
+        print(f'Spotify track lookup skipped (rate limited): {e}')
         return None
     except SpotifyException:
         # The track was not found
@@ -183,7 +185,10 @@ def search(search_query, **kwargs) -> List[dict]:
             max_time_outs=kwargs.get("max_time_outs", 10),
             _logger=kwargs.get("logger"),
         )
-    except RuntimeError:
+    except RuntimeError as e:
+        # Throttled: the search never ran. Without this message the caller only
+        # sees an empty list and reports "No results found", which is misleading.
+        print(f'Spotify search skipped (rate limited, NOT "no results"): {e}')
         return []
     items = results['tracks']['items']
 

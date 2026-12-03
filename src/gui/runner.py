@@ -45,12 +45,17 @@ def exit_status(rc: int, transcript: str) -> str:
 
     Spotipy gives up with "Max Retries, reason: too many 429 error responses"
     after Spotify rate-limits an album/track listing. That is throttling, not
-    a bad URL, so the sidebar says THROTTLED instead of FAILED.
+    a bad URL, so the sidebar says THROTTLED instead of FAILED. The same goes
+    for our own "Spotify daily quota exhausted (HTTP 429)" message, even when
+    the process still exited 0.
     """
-    if rc == 0:
-        return 'done'
     lowered = transcript.lower()
-    if 'max retries' in lowered and 'too many 429' in lowered:
+    # modules/spotify.py prints this when a call hit HTTP 429. main.py carries
+    # on to the next item (exit code 0) after such a failure, so check it first.
+    quota_hit = 'spotify daily quota exhausted (http 429)' in lowered
+    if rc == 0:
+        return 'throttled' if quota_hit else 'done'
+    if quota_hit or ('max retries' in lowered and 'too many 429' in lowered):
         return 'throttled'
     return 'failed'
 

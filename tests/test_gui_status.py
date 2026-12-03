@@ -26,6 +26,15 @@ class ExitStatusTests(unittest.TestCase):
     def test_other_failure_stays_failed(self):
         self.assertEqual(exit_status(1, "Video unavailable"), "failed")
 
+    def test_quota_exhausted_message_is_throttled_even_with_exit_zero(self):
+        out = ("Spotify search skipped (rate limited, NOT \"no results\"): "
+               "Spotify daily quota exhausted (HTTP 429). Restart the app tomorrow.\n")
+        self.assertEqual(exit_status(0, out), "throttled")
+
+    def test_quota_exhausted_message_is_throttled_with_failure_exit(self):
+        out = "Spotify daily quota exhausted (HTTP 429)."
+        self.assertEqual(exit_status(1, out), "throttled")
+
     def test_zero_exit_is_done_even_if_text_mentions_retries(self):
         self.assertEqual(exit_status(0, TRACE), "done")
 
